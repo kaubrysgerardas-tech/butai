@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Butų stebėjimas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a simple shortlist for two first-time buyers
+   IDEA a stack of property cards, each answering "can we afford it and is it a good deal"
+   PICTURE the cards themselves, big price, money needed, monthly payment
+   COLOUR white, ink, green for good news, red for price drops, amber for tight budget
+   TYPE Inter
+   LAYOUT title + one sentence, three big tabs, card grid (3 / 2 / 1 columns) */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f8,#111517);--card:light-dark(#fff,#1a2023);--ink:light-dark(#15191c,#e9eef0);--mut:light-dark(#626d74,#97a4ab);--line:light-dark(#e1e5e8,#2a3236);--ok:light-dark(#137a46,#5fd398);--okbg:light-dark(#e3f4ea,#173326);--red:light-dark(#d1261c,#ff6b61);--redbg:light-dark(#fde8e6,#3a1c1a);--amb:light-dark(#a35a00,#ffb54d);--ambbg:light-dark(#fff1dc,#3a2a12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,36px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-weight:700;font-size:clamp(30px,4.4vw,42px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px}
+.lead{font-size:18px;margin:0;max-width:60ch}
+.upd{color:var(--mut);font-size:14px;margin-top:4px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 10px}
+.tab{font:600 16px Inter,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 16px;border-radius:999px;cursor:pointer;min-height:44px}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab b{font-weight:700;margin-left:4px;opacity:.7}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;color:var(--mut);font-size:14px}
+select{font:16px Inter,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-height:42px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card.st{border-color:var(--ink)}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.dist{color:var(--mut);font-size:14px}
+.street{font-weight:600;font-size:18px;line-height:1.25}
+.star{background:none;border:1px solid var(--line);border-radius:10px;font-size:20px;line-height:1;cursor:pointer;color:var(--mut);width:44px;height:44px;flex:none}
+.star[aria-pressed=true]{color:#e0a800;border-color:#e0a800}
+.price{font-weight:700;font-size:28px;letter-spacing:-.01em;white-space:nowrap}
+.price small{font-weight:500;font-size:14px;color:var(--mut);margin-left:6px}
+.facts{color:var(--mut);font-size:15px}
+.money{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.money div{background:var(--bg);border-radius:10px;padding:8px 10px}
+.money span{display:block;font-size:13px;color:var(--mut)}
+.money b{font-size:18px;white-space:nowrap}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.t{font-size:13px;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--bg);color:var(--mut)}
+.t.ok{background:var(--okbg);color:var(--ok)}
+.t.red{background:var(--redbg);color:var(--red)}
+.t.amb{background:var(--ambbg);color:var(--amb)}
+.note{font-size:14px;color:var(--mut)}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.links a{font-weight:600;font-size:15px;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 14px}
+.links a:first-child{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--mut)}
+.pic{aspect-ratio:16/10;border-radius:10px;background:var(--bg);overflow:hidden;position:relative;display:grid;place-items:center;color:var(--mut);font-size:14px;user-select:none;touch-action:pan-y}
+.pic{background:#000}.pic img{width:100%;height:100%;object-fit:contain;display:block}
+.money small{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.pic .nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:24px;line-height:44px;text-align:center;cursor:pointer;padding:0}
+.pic .nav:hover{background:rgba(0,0,0,.75)}
+.pic .prev{left:8px}.pic .next{right:8px}
+.pic .cnt{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;padding:2px 8px;border-radius:999px}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:10px;font-size:15px;max-width:calc(100% - 32px);z-index:9}
+body.ro .star,body.ro [data-seen],body.ro #allseen{display:none!important}
+.maps{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.maps span{font-size:13px;color:var(--mut);width:100%}
+.maps a{font-size:14px;font-weight:500;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:var(--bg)}
+.maps a:hover{border-color:var(--ink)}
+:root{--blue:light-dark(#1f5fd6,#7fb0ff);--bluebg:light-dark(#e6efff,#16233d);--grey:light-dark(#5b646a,#9aa6ad);--greybg:light-dark(#eceff1,#262d31)}
+.status{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;padding:8px 12px;border-radius:10px;margin:-4px 0 0}
+.status i{width:10px;height:10px;border-radius:50%;background:currentColor;flex:none}
+.s-ok{background:var(--okbg);color:var(--ok)}.s-amb{background:var(--ambbg);color:var(--amb)}.s-no{background:var(--greybg);color:var(--grey)}.s-red{background:var(--redbg);color:var(--red)}
+.card.c-ok{border-left:6px solid var(--ok)}.card.c-amb{border-left:6px solid var(--amb)}.card.c-no{border-left:6px solid var(--line)}.card.c-red{border-left:6px solid var(--red)}
+.card.c-no .pic,.card.c-red .pic{opacity:.85}
+.newb{position:absolute;left:8px;top:8px;background:var(--blue);color:#fff;font-weight:700;font-size:12px;padding:3px 9px;border-radius:999px;z-index:1}
+.rows{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:15px}
+.rows dt{color:var(--mut)}.rows dd{margin:0;font-weight:500}
+.rows .g{color:var(--ok);font-weight:600}.rows .a{color:var(--amb);font-weight:600}.rows .r{color:var(--red);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mut);margin:4px 0 14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.money div.big{grid-column:1/-1}
+.t.blue{background:var(--bluebg);color:var(--blue)}
+details{margin-top:22px;color:var(--mut);font-size:14px;max-width:75ch}
+summary{cursor:pointer;font-weight:600;color:var(--ink)}
+</style>
+
+<header class="band" style="padding-bottom:0"><div class="wrap">
+  <h1>Butai jums</h1>
+  <p class="lead" id="lead">Kraunama…</p>
+  <div class="upd" id="upd"></div>
+  <div class="tabs" role="group" aria-label="Rodyti">
+    <button class="tab" data-f="new" aria-pressed="false">Nauji<b id="n-new"></b></button>
+    <button class="tab" data-f="fit" aria-pressed="true">Tinka jums<b id="n-fit"></b></button>
+    <button class="tab" data-f="p15" aria-pressed="false">15 % įnašas<b id="n-p15"></b></button>
+    <button class="tab" data-f="part" aria-pressed="false">Dalinė apdaila<b id="n-part"></b></button>
+    <button class="tab" data-f="drop" aria-pressed="false">Atpigo<b id="n-drop"></b></button>
+    <button class="tab" data-f="star" aria-pressed="false">★ Patinka<b id="n-star"></b></button>
+    <button class="tab" data-f="all" aria-pressed="false">Visi<b id="n-all"></b></button>
+  </div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <div class="legend"><span><i style="background:var(--ok)"></i>Tinka – pinigų užtenka</span><span><i style="background:var(--amb)"></i>Tinka nuderėjus kainą</span><span><i style="background:var(--red)"></i>Rezervuotas / parduotas</span><span><i style="background:var(--line)"></i>Netinka</span><span><i style="background:var(--blue)"></i>Naujas – dar nematėte</span></div>
+  <div class="bar"><span id="count"></span><button class="tab" id="allseen" hidden>Visus pažymėti matytais</button>
+    <label>Rikiuoti <select id="sort"><option value="score">Geriausi pirma</option><option value="price">Pigiausi</option><option value="new">Naujausi</option></select></label>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden></div>
+  <div id="toast" role="status" hidden></div>
+  <details><summary>Kaip skaičiuojama</summary>
+    <p>Įnašas = 15 % buto kainos, jei namas 2000 m. ar naujesnis arba renovuotas, kitaip 20 %. Prie jo pridedama 1 500 € notarui ir vertinimui. „Tinka jums“ – 2–3 kambariai, 45–70 m², jūsų rajonas, įnašas + 1 500 € telpa į 33 000 € arba tilptų nuderėjus iki ~6 % kainos. Įmoka skaičiuota 30 metų, 4,535 % palūkanomis.</p>
+    <p>Tas pats butas keliuose portaluose (aruodas per skelbiu.lt, domoplius, alio, kampas, capital) atpažįstamas pagal rajoną, plotą, aukštą ir kambarius ir rodomas viena kortele su visų portalų kainomis. „Parduodamas N d.“ skaičiuojamas nuo anksčiausio matyto įdėjimo bet kuriame portale.</p>
+    <p>„Pigiau nei kiti rajone“ lygina kainą už m² su kitais stebimais butais tame rajone, todėl tikslumas auga kaupiantis duomenims. Kainų istorija kaupiama nuo 2026-12-06.</p>
+  </details>
+</div></main>
+
+<script>
+{
+const PREF=["Fabijoniškės","Šeškinė","Karoliniškės","Baltupiai","Viršuliškės","Naujininkai","Pašilaičiai","Justiniškės","Lazdynai","Žirmūnai","Jeruzalė","Šnipiškės","Antakalnis","Santariškės","Pilaitė"];
+const CASH=31000,MAX=33000,FEES=1500,LOANMAX=160000,R=0.04535/12,N=360;
+const LS=(()=>{let v={seen:{},star:{}};try{v=Object.assign(v,JSON.parse(localStorage.getItem("butai")||"{}"))}catch(e){}return v})();const saveLS=()=>{try{localStorage.setItem("butai",JSON.stringify(LS))}catch(e){}};
+let rows=[],first=true,filt="fit",sortBy="score",db=null,canWrite=true,gi={};
+function step(g,d){const id=g.dataset.g,o=group(rows).find(x=>x.id===id);const P=o?o.photos:[];if(!P.length)return;gi[id]=((gi[id]||0)+d+P.length)%P.length;g.querySelector("img").src=P[gi[id]];const c=g.querySelector(".cnt");if(c)c.textContent=(gi[id]+1)+" / "+P.length}
+let tx=null;document.addEventListener("touchstart",e=>{const g=e.target.closest("[data-g]");tx=g?[g,e.touches[0].clientX]:null},{passive:true});
+document.addEventListener("touchend",e=>{if(!tx)return;const dx=e.changedTouches[0].clientX-tx[1];if(Math.abs(dx)>40)step(tx[0],dx<0?1:-1);tx=null});
+const toast=(m,ms=3500)=>{const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,ms)};
+const $=s=>document.querySelector(s);
+const eur=n=>Math.round(n).toLocaleString("lt-LT").replace(/,/g," ")+" €";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safe=u=>/^https:\/\//.test(u||"")?u:null;
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const pd=s=>{if(!s)return null;const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const LOC={"Fabijoniškės":"Fabijoniškėse","Šeškinė":"Šeškinėje","Karoliniškės":"Karoliniškėse","Baltupiai":"Baltupiuose","Viršuliškės":"Viršuliškėse","Naujininkai":"Naujininkuose","Pašilaičiai":"Pašilaičiuose","Justiniškės":"Justiniškėse","Lazdynai":"Lazdynuose","Žirmūnai":"Žirmūnuose","Jeruzalė":"Jeruzalėje","Šnipiškės":"Šnipiškėse","Antakalnis":"Antakalnyje","Santariškės":"Santariškėse","Pilaitė":"Pilaitėje"};
+function calc(o){
+  const rate=(o.year>=2000||o.renovated===true)?.15:.20;
+  const dep=o.price*rate,need=dep+FEES,loan=o.price-dep;
+  const pay=loan*R/(1-(1+R)**-N);
+  const pr=(o.prices||[]).map(x=>x.p),first=Math.max(o.price,o.oldPrice||0,...pr);
+  const start=[o.posted,o.firstSeen].filter(Boolean).map(pd).sort((a,b)=>a-b)[0];
+  const days=start?Math.max(0,Math.round((today()-start)/864e5)):null;
+  const pref=PREF.includes(o.district),active=o.status!=="gone";
+  const pmax=Math.min((MAX-FEES)/rate,LOANMAX/(1-rate)),deal=o.price>pmax?o.price-pmax:0;
+  const fit=pref&&active&&o.rooms>=2&&o.rooms<=3&&o.area>=45&&o.area<=70&&o.price<=175000&&o.price<=pmax*1.06;
+  return {...o,rate,need,pay,first,drop:first-o.price,days,pref,fit,deal,pmax,tight:need>CASH,ppm:o.price/o.area,active};
+}
+function compare(all){
+  const g={};all.filter(o=>o.active).forEach(o=>{(g[o.district]=g[o.district]||[]).push(o.ppm)});
+  all.forEach(o=>{const a=(g[o.district]||[]).slice().sort((x,y)=>x-y);if(a.length<3){o.vs=null;return}const h=a.length>>1,m=a.length%2?a[h]:(a[h-1]+a[h])/2;o.vs=o.ppm/m-1});
+}
+const SRC={skelbiu:"skelbiu.lt",capital:"capital.lt",domoplius:"domoplius.lt",alio:"alio.lt",kampas:"kampas.lt",aruodas:"aruodas.lt"};
+function group(list){
+  const g={};list.forEach(o=>{const k=o.district&&o.area&&o.floor?[o.district,Math.round(+o.area),o.floor,o.rooms].join("|").toLowerCase():o.id;(g[k]=g[k]||[]).push(o)});
+  return Object.values(g).map(a=>{const act=a.filter(o=>o.status!=="gone");const pool=act.length?act:a;pool.sort((x,y)=>x.price-y.price);const p={...pool[0]};
+    p.others=a.filter(o=>o.id!==p.id).map(o=>({src:o.src,price:o.price,url:o.url}));
+    p.star=a.some(o=>o.star);p.starIds=a.map(o=>o.id);p.seen=a.some(o=>o.seen);
+    const ps=a.flatMap(o=>[...(o.prices||[]),{p:o.oldPrice||0}]);p.prices=(o=>o)(p.prices);p.oldPrice=Math.max(p.oldPrice||0,...ps.map(x=>x.p));
+    const d=a.flatMap(o=>[o.posted,o.firstSeen]).filter(Boolean).sort();p.postedAt=a.map(o=>o.postedAt).filter(Boolean).sort()[0]||p.postedAt;p.posted=d[0]||p.posted;p.firstSeen=d[0]||p.firstSeen;
+    p.type=p.type||a.map(o=>o.type).find(Boolean);p.heat=p.heat||a.map(o=>o.heat).find(Boolean);p.state=p.state||a.map(o=>o.state).find(Boolean);if(a.some(o=>o.reserved||o.status==="reserved"))p.status="reserved";if(p.renovated==null&&a.some(o=>o.renovated===false))p.renovated=false;p.aruodas=p.aruodas||a.map(o=>o.aruodas).find(Boolean);p.note=p.note||a.map(o=>o.note).find(Boolean);p.renovated=a.some(o=>o.renovated===true)?true:p.renovated;p.photos=(a.map(o=>(o.photos&&o.photos.length?o.photos:(o.photo?[o.photo]:[])).filter(u=>/^(https:\/\/|\/_blob\/|ph\/)/.test(u))).sort((x,y)=>y.length-x.length)[0]||[]);
+    return p});
+}
+function render(){
+  const all=group(rows).map(calc);compare(all);
+  all.forEach(o=>{o.score=(o.vs??0)*1000+(o.tight?40:0)-(o.drop>0?30:0)-(o.star?60:0)});
+  const base=o=>o.pref&&o.active&&o.status!=="reserved"&&o.rooms>=2&&o.rooms<=3&&o.area>=45&&o.area<=70;
+  const sets={new:all.filter(o=>o.fit&&!o.seen),fit:all.filter(o=>o.fit),p15:all.filter(o=>base(o)&&o.rate===.15&&o.price<=o.pmax*1.06),part:all.filter(o=>o.active&&/dalin/i.test(o.state||"")),drop:all.filter(o=>o.drop>0&&o.active),star:all.filter(o=>o.star),all};
+  for(const k in sets)$("#n-"+k).textContent=sets[k].length;
+  if(first&&rows.length){first=false;if(sets.new.length){filt="new";document.querySelectorAll(".tab[data-f]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f==="new"))}}
+  $("#allseen").hidden=!(filt==="new"&&sets.new.length);
+  const ok=sets.fit.filter(o=>!o.tight).length;
+  $("#lead").textContent=all.length?`${sets.fit.length} butai tinka jūsų pinigams${sets.fit.length?`, iš jų ${ok} lieka su atsarga`:""}.`+(sets.drop.length?` ${sets.drop.length} atpigo.`:""):"Butų dar nėra. Jie atsiras po kitos paieškos.";
+  const L=sets[filt].slice();
+  const S={score:(a,b)=>a.score-b.score,price:(a,b)=>a.price-b.price,new:(a,b)=>(b.postedAt||b.posted||"").localeCompare(a.postedAt||a.posted||"")};
+  L.sort(S[sortBy]);
+  $("#count").textContent=`Rodoma ${L.length}`;
+  const E={p15:"Kol kas nėra butų su 15 % įnašu (namas 2000 m. ar naujesnis arba renovuotas).",part:"Kol kas nėra butų su daline apdaila.",new:"Naujų butų nėra. Kai paieška ras naujų tinkamų, jie atsiras čia.",fit:"Šiuo metu tinkamų butų nėra.",drop:"Kol kas nė vienas butas neatpigo. Kainų pokyčiai atsiras čia, kai paieška juos pastebės.",star:"Paspauskite ☆ ant patinkančio buto ir jis atsiras čia.",all:"Butų dar nėra."};
+  $("#empty").hidden=L.length>0;$("#empty").textContent=E[filt];
+  $("#grid").innerHTML=L.map(card).join("");
+}
+function ago(o){const t=o.postedAt?new Date(o.postedAt):null;if(t&&!isNaN(t)){const m=Math.max(0,Math.round((Date.now()-t)/6e4));o.hours=m/60;const hh=String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0");if(m<60)return "prieš "+m+" min. ("+hh+")";if(m<48*60)return "prieš "+Math.round(m/60)+" val. ("+(m<24*60&&t.getDate()===new Date().getDate()?"šiandien ":"")+hh+")";return "prieš "+Math.round(m/1440)+" d."}return o.days===0?"šiandien":o.days==null?"":"prieš "+o.days+" d."}
+function card(o){
+  const u=safe(o.url),a=safe(o.aruodas),t=[];
+  const R=Math.ceil((o.deal||0)/100)*100;
+  let st,cl;
+  if(!o.active){st="Parduotas / pašalintas";cl="red"}
+  else if(o.status==="reserved"){st="Rezervuotas";cl="red"}
+  else if(o.fit&&o.deal>0){st="Tinka nuderėjus "+eur(R);cl="amb"}
+  else if(o.fit){st=o.tight?"Tinka – reikės beveik visų 33 000 €":"Tinka – pinigų užtenka";cl=o.tight?"amb":"ok"}
+  else if(!o.pref){st="Netinka – ne jūsų rajonas";cl="no"}
+  else if(o.rooms<2||o.rooms>3||o.area<45||o.area>70){st="Netinka – dydis";cl="no"}
+  else{st="Netinka – trūktų "+eur(Math.ceil((o.need-MAX)/100)*100);cl="no"}
+  if(o.drop>0)t.push(`<span class="t red">Atpigo ${esc(eur(o.drop))} (buvo ${esc(eur(o.first))})</span>`);
+  if(o.vs!=null&&o.vs<=-0.03)t.push(`<span class="t ok">${Math.round(-o.vs*100)} % pigiau nei kiti ${esc(LOC[o.district]||o.district)}</span>`);
+  if(o.vs!=null&&o.vs>=0.03)t.push(`<span class="t">${Math.round(o.vs*100)} % brangiau nei kiti ${esc(LOC[o.district]||o.district)}</span>`);
+  if(o.others.length){const mx=Math.max(...o.others.map(x=>x.price));t.push(mx>o.price?`<span class="t ok">Čia pigiausia – kitur iki ${esc(eur(mx))}</span>`:`<span class="t">Tas pats butas ${o.others.length+1} portaluose</span>`)}
+  if(o.floor===1)t.push(`<span class="t">1 aukštas</span>`);
+  if(o.floors&&o.floor===o.floors)t.push(`<span class="t">Paskutinis aukštas</span>`);
+  if(o.fit&&o.deal>0&&o.renovated==null&&o.rate>.15)t.push(`<span class="t amb">Jei namas renovuotas – tinka be derybų</span>`);
+  const P=o.photos||[],n=P.length,i=(gi[o.id]||0)%Math.max(n,1);
+  const nb=!o.seen?`<span class="newb">NAUJAS</span>`:"";
+  const pic=n?`<div class="pic" data-g="${esc(o.id)}">${nb}<img src="${esc(P[i])}" alt="" loading="lazy">${n>1?`<button class="nav prev" data-d="-1" aria-label="Ankstesnė nuotrauka">‹</button><button class="nav next" data-d="1" aria-label="Kita nuotrauka">›</button><span class="cnt">${i+1} / ${n}</span>`:""}</div>`:`<div class="pic">${nb}Nuotraukos dar keliamos</div>`;
+  const yr=o.year>=2000;
+  const house=[o.year?o.year+" m.":"",o.type||"",o.renovated===true?"renovuotas":o.renovated===false?"nerenovuotas":(yr?"":"renovacija nežinoma")].filter(Boolean).join(", ");
+  const houseCls=o.renovated===true||yr?"g":o.renovated===false?"r":"";
+  const rateTxt=o.rate===.15?(o.renovated===true&&!yr?"15 % – senas, bet renovuotas namas":"15 % – naujas namas (2000+)"):(o.renovated===false?"20 % – senas, nerenovuotas namas":"20 % – senas namas, renovacija nežinoma");
+  const stateCls=/dalin|remont/i.test(o.state||"")?"a":"";
+  const rows=[["Namas",house,houseCls],["Būklė",o.state||"nenurodyta",stateCls],["Šildymas",o.heat||"nenurodyta",""],["Aukštas",o.floor+(o.floors?" iš "+o.floors:""),""],["Įdėtas",ago(o),o.hours!=null&&o.hours<24?"g":""]].filter(r=>r[1]);
+  return `<article class="card c-${cl}${o.star?" st":""}">
+${pic}
+<div class="status s-${cl}"><i></i>${esc(st)}</div>
+<div class="top"><div><div class="dist">${esc(o.district)}</div><div class="street">${esc(o.street||"Gatvė nenurodyta")}</div></div>
+<button class="star" data-id="${esc(o.id)}" aria-pressed="${!!o.star}" aria-label="Patinka">${o.star?"★":"☆"}</button></div>
+<div class="price">${esc(eur(o.price))}<small>${esc(Math.round(o.ppm))} €/m²</small></div>
+<div class="facts">${esc(o.rooms)} kamb. · ${esc(o.area)} m²</div>
+<div class="money"><div class="big"><span>Įnašas ${esc(rateTxt)}</span><b>${esc(eur(o.price*o.rate))}</b><small>+ 1 500 € notaras ir vertinimas = iš viso reikia ${esc(eur(o.need))}</small></div><div><span>Paskola</span><b>${esc(eur(o.price*(1-o.rate)))}</b></div><div><span>Įmoka per mėn.</span><b>~${esc(eur(o.pay))}</b></div></div>
+<dl class="rows">${rows.map(r=>`<dt>${esc(r[0])}</dt><dd class="${r[2]}">${esc(r[1])}</dd>`).join("")}</dl>
+${t.length?`<div class="tags">${t.join("")}</div>`:""}
+${o.note?`<div class="note">${esc(o.note)}</div>`:""}
+<div class="maps"><span>Google Maps maršrutas automobiliu:</span>${(()=>{const O=encodeURIComponent((o.street||"")+", "+(o.district||"")+", Vilnius");const d=(t)=>"https://www.google.com/maps/dir/?api=1&origin="+O+"&destination="+encodeURIComponent(t)+"&travelmode=driving";const q=(t)=>"https://www.google.com/maps/search/"+encodeURIComponent(t)+"+near+"+O;return [["Iki centro",d("Katedros aikštė, Vilnius")],["Iki Šermukšnių g. 8",d("Šermukšnių g. 8, Vilnius")],["Iki Dūkštų g. 21",d("Dūkštų g. 21, Vilnius")],["Prekybos centrai šalia",q("prekybos centras")],["Gym+ šalia",q("Gym Plius")]].map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join("")})()}</div>
+<div class="links">${!o.seen?`<button class="tab seenbtn" data-seen="${esc(o.starIds.join(","))}">Mačiau ✓</button>`:""}${u?`<a href="${esc(u)}">${esc(SRC[o.src]||"Skelbimas")}</a>`:""}${o.others.map(x=>safe(x.url)?`<a href="${esc(x.url)}">${esc(SRC[x.src]||x.src)} ${esc(eur(x.price))}</a>`:"").join("")}${a?`<a href="${esc(a)}">aruodas.lt</a>`:""}</div>
+</article>`;
+}
+document.addEventListener("click",async e=>{
+  const c=e.target.closest(".tab[data-f]");
+  if(c){filt=c.dataset.f;document.querySelectorAll(".tab[data-f]").forEach(b=>b.setAttribute("aria-pressed",b===c));render();return}
+  const nv=e.target.closest(".nav");
+  if(nv){const g=nv.closest("[data-g]");step(g,+nv.dataset.d);return}
+  const sb=e.target.closest("[data-seen]");
+  if(sb&&!db){sb.dataset.seen.split(",").forEach(id=>{LS.seen[id]=true;const r=rows.find(x=>x.id===id);if(r)r.seen=true});saveLS();render();return}
+  if(e.target.id==="allseen"&&!db){group(rows).filter(o=>!o.seen).flatMap(o=>o.starIds).forEach(id=>{LS.seen[id]=true;const r=rows.find(x=>x.id===id);if(r)r.seen=true});saveLS();render();return}
+  const s0=e.target.closest(".star");
+  if(s0&&!db){const ids=(group(rows).find(g=>g.starIds.includes(s0.dataset.id))||{starIds:[s0.dataset.id]}).starIds;const on=s0.getAttribute("aria-pressed")!=="true";ids.forEach(id=>{LS.star[id]=on;const r=rows.find(x=>x.id===id);if(r)r.star=on});saveLS();render();return}
+  if(sb&&db&&canWrite){sb.disabled=true;for(const id of sb.dataset.seen.split(","))try{await db.collection("listings").doc(id).update({seen:true})}catch(err){}return}
+  if(e.target.id==="allseen"&&db&&canWrite){e.target.disabled=true;const ids=group(rows).filter(o=>!o.seen).flatMap(o=>o.starIds);for(const id of ids)try{await db.collection("listings").doc(id).update({seen:true})}catch(err){}e.target.disabled=false;return}
+  const s=e.target.closest(".star");
+  if(s&&db&&canWrite){const id=s.dataset.id,o=rows.find(r=>r.id===id);if(!o)return;const on=s.getAttribute("aria-pressed")!=="true";s.disabled=true;try{await db.collection("listings").doc(id).update({star:on})}catch(err){if(err&&err.code==="invalid_argument")canWrite=false}finally{s.disabled=false}}
+});
+$("#sort").addEventListener("change",e=>{sortBy=e.target.value;render()});
+(async()=>{
+  const t=setTimeout(()=>{if(!rows.length)$("#lead").textContent="Duomenys kol kas nepasiekiami. Pabandykite atnaujinti vėliau."},10000);
+  db=null
+  if(!db){clearTimeout(t);try{const r=await fetch("data.json?"+Date.now(),{cache:"no-store"});const j=await r.json();rows=(j.listings||[]).map(r=>{if(LS.seen[r.id])r.seen=true;if(r.id in LS.star)r.star=LS.star[r.id];return r});if(j.updated)$("#upd").textContent="Paskutinė paieška: "+String(j.updated).replace("T"," ");render()}catch(e){$("#lead").textContent="Nepavyko įkelti butų."}return}
+  try{const user=await window.claude.use("user");const w=await user?.can?.("data.write");if(w===false)canWrite=false}catch(e){}
+  db.collection("listings").onSnapshot(snap=>{if(!snap.metadata.fromCache)clearTimeout(t);rows=snap.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{clearTimeout(t);$("#lead").textContent="Nepavyko įkelti butų."});
+  db.doc("meta/state").onSnapshot(s=>{const m=s.exists?s.data():null;if(m&&m.lastRun)$("#upd").textContent="Paskutinė paieška: "+String(m.lastRun).replace("T"," ")},()=>{});
+})();
+}
+</script>
+
+</html>
