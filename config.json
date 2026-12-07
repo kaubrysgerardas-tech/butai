@@ -1,0 +1,50 @@
+{
+  "cash": 31000,
+  "max_cash": 33000,
+  "fees": 1500,
+  "loan_max": 160000,
+  "rate_year": 0.04535,
+  "years": 30,
+  "negotiation": 0.06,
+  "price_max": 175000,
+  "rooms": [
+    2,
+    3
+  ],
+  "area": [
+    45,
+    70
+  ],
+  "districts": [
+    "Fabijoniškės",
+    "Šeškinė",
+    "Karoliniškės",
+    "Baltupiai",
+    "Viršuliškės",
+    "Naujininkai",
+    "Pašilaičiai",
+    "Justiniškės",
+    "Lazdynai",
+    "Žirmūnai",
+    "Jeruzalė",
+    "Šnipiškės",
+    "Antakalnis",
+    "Santariškės",
+    "Pilaitė"
+  ],
+  "stars": [
+    "sk88445262",
+    "sk87288834",
+    "ar13720884",
+    "sk88553164",
+    "sk88487644",
+    "sk88146720",
+    "sk88069050"
+  ],
+  "site_url": "https://kaubrysgerardas-tech.github.io/butai/",
+  "messenger_thread": "https://www.messenger.com/e2ee/t/7328950957152042",
+  "messenger_name": "Aistė",
+  "send_messenger": false,
+  "max_photos_per_run": 600,
+  "headless": true
+}
