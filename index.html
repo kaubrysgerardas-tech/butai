@@ -149,7 +149,7 @@ function group(list){
   const g={};list.forEach(o=>{const k=o.district&&o.area&&o.floor?[o.district,Math.round(+o.area),o.floor,o.rooms].join("|").toLowerCase():o.id;(g[k]=g[k]||[]).push(o)});
   return Object.values(g).map(a=>{const act=a.filter(o=>o.status!=="gone");const pool=act.length?act:a;pool.sort((x,y)=>x.price-y.price);const p={...pool[0]};
     p.others=a.filter(o=>o.id!==p.id).map(o=>({src:o.src,price:o.price,url:o.url}));
-    p.star=a.some(o=>o.star);p.starIds=a.map(o=>o.id);p.seen=a.some(o=>o.seen);
+    p.star=a.some(o=>o.star);p.starIds=a.map(o=>o.id);p.seen=a.every(o=>o.seen);
     const ps=a.flatMap(o=>[...(o.prices||[]),{p:o.oldPrice||0}]);p.prices=(o=>o)(p.prices);p.oldPrice=Math.max(p.oldPrice||0,...ps.map(x=>x.p));
     const d=a.flatMap(o=>[o.posted,o.firstSeen]).filter(Boolean).sort();p.postedAt=a.map(o=>o.postedAt).filter(Boolean).sort()[0]||p.postedAt;p.posted=d[0]||p.posted;p.firstSeen=d[0]||p.firstSeen;
     p.type=p.type||a.map(o=>o.type).find(Boolean);p.heat=p.heat||a.map(o=>o.heat).find(Boolean);p.state=p.state||a.map(o=>o.state).find(Boolean);if(a.some(o=>o.reserved||o.status==="reserved"))p.status="reserved";if(p.renovated==null&&a.some(o=>o.renovated===false))p.renovated=false;p.aruodas=p.aruodas||a.map(o=>o.aruodas).find(Boolean);p.note=p.note||a.map(o=>o.note).find(Boolean);p.renovated=a.some(o=>o.renovated===true)?true:p.renovated;p.photos=(a.map(o=>(o.photos&&o.photos.length?o.photos:(o.photo?[o.photo]:[])).filter(u=>/^(https:\/\/|\/_blob\/|ph\/)/.test(u))).sort((x,y)=>y.length-x.length)[0]||[]);
